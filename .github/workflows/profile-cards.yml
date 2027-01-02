@@ -1,0 +1,39 @@
+name: Osaka profile cards
+
+on:
+  schedule:
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: osaka-profile-cards
+
+jobs:
+  cards:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Render public GitHub activity and languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/profile-cards.mjs
+
+      - name: Publish both cards together when the data changes
+        run: |
+          if git ls-remote --exit-code --heads origin profile-cards >/dev/null; then
+            git fetch --depth=1 origin refs/heads/profile-cards:refs/remotes/origin/profile-cards
+            git switch --track origin/profile-cards
+          else
+            git switch --orphan profile-cards
+          fi
+          mv "$RUNNER_TEMP/stats.svg" "$RUNNER_TEMP/languages.svg" .
+          git add -- stats.svg languages.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public profile cards"
+          git push origin HEAD:refs/heads/profile-cards
