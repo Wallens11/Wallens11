@@ -2,29 +2,57 @@ name: Generate snake animation
 
 on:
   schedule:
-    - cron: "0 0 * * *" # Menjalankan setiap hari
-  workflow_dispatch: # Memungkinkan untuk menjalankan secara manual
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: osaka-contribution-snake
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0 # Diperlukan untuk membaca seluruh riwayat kontribusi
-
-      - name: Generate Snake Animation
-        uses: Platane/snk@v3
-        id: snake-gif
+          persist-credentials: false
+      - name: Generate contribution calendar and snake path
+        uses: Platane/snk@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: dist/snake.svg
-
-      - name: Upload to GitHub Pages
-        uses: crazy-max/ghaction-github-pages@v3
+      - name: Apply the Osaka theme
+        run: node .github/scripts/osaka-snake.mjs dist/snake.svg "$RUNNER_TEMP/snake.svg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          target_branch: output
-          build_dir: dist
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: osaka-snake
+          path: ${{ runner.temp }}/snake.svg
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: output
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: osaka-snake
+          path: ${{ runner.temp }}/osaka-snake
+      - name: Refresh the existing SVG on the output branch
+        run: |
+          mv "$RUNNER_TEMP/osaka-snake/snake.svg" snake.svg
+          git add -- snake.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh the Osaka contribution snake"
+          git push origin HEAD:refs/heads/output

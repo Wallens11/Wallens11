@@ -49,13 +49,15 @@ I use AI coding tools for implementation and review. Before a release, I check t
 
 ## Contributions
 
+<sub>Activity covers the past 12 months. Repository counts, stars and [language shares by code size](.github/scripts/profile-cards.mjs) cover my public repositories, excluding forks.</sub>
+
 <p align="center">
   <a href="https://github.com/Wallens11/Wallens11/actions/workflows/profile-cards.yml"><img src="https://raw.githubusercontent.com/Wallens11/Wallens11/profile-cards/stats.svg" alt="GitHub Stats for Wallens11, including commits, pull requests, issues, reviews, repositories and stars"></a>
   <a href="https://github.com/Wallens11?tab=repositories"><img src="https://raw.githubusercontent.com/Wallens11/Wallens11/profile-cards/languages.svg" alt="Top Languages by bytes of code in my public repositories"></a>
 </p>
 
-<sub>Activity covers the past 12 months. Repository counts, stars and [language shares by code size](.github/scripts/profile-cards.mjs) cover my public repositories, excluding forks.</sub>
-
-![A snake tracing my GitHub contributions](https://raw.githubusercontent.com/Wallens11/Wallens11/output/snake.svg)
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Wallens11/Wallens11/output/snake.svg"><img src="https://raw.githubusercontent.com/Wallens11/Wallens11/output/snake.svg" alt="A mint snake tracing my GitHub contributions above the Osaka skyline"></a>
+</p>
 
 [How the animation works](.github/workflows/generate-snk.yml) · [Project inquiries](mailto:raffiwindartobisnis@gmail.com)
